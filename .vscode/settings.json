@@ -1,0 +1,12 @@
+{
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/ml_service",
+    "${workspaceFolder}/ml_service/venv/Lib/site-packages",
+    "${workspaceFolder}/backend",
+    "${workspaceFolder}/backend/venv/Lib/site-packages"
+  ],
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}/ml_service/venv/Lib/site-packages",
+    "${workspaceFolder}/backend/venv/Lib/site-packages"
+  ]
+}
