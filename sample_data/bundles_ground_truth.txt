@@ -1,0 +1,23 @@
+Bundle rules built into sales.csv (FP-Growth should rediscover these).
+Format: anchor group -> companion (chance companion is added to that order)
+
+[tv] anchors: pearTV, Lumen 32 HD, Lumen 43 LED, Lumen 55 4K
+    -> HDMI Cable 2m  (60%)
+    -> TV Wall Mount  (35%)
+    -> Beat Soundbar 2.1  (30%)
+
+[phone] anchors: Alcon 10, Universe Note, Thunder line, Lucent 330S, Zenith Pro 5G, Vega 5G, Kiwi Lite
+    -> Fast Charger 20W  (60%)
+    -> Phone Case  (50%)
+    -> Screen Guard  (50%)
+    -> Pulse Earbuds  (25%)
+
+[laptop] anchors: Toshika 750, Olivia x460, Aero Book 14, Zephyr Gaming 15, Slate Tab 10
+    -> Wireless Mouse  (55%)
+    -> Laptop Bag  (40%)
+    -> USB Hub 7-port  (25%)
+
+Festival peaks: Diwali (2025-10-20, 2026-11-08), Holi (2025-03-14, 2026-03-04),
+Dussehra (2025-10-02, 2026-10-20), Republic Day (Jan 22-26), Independence Day (Aug 11-15).
+Weekly pattern: Saturday/Sunday highest, Tuesday lowest. Growth trend on all stores,
+strongest for Jabalpur (Bakers).
