@@ -4,6 +4,7 @@ prophet
 mlxtend
 pandas
 numpy
+matplotlib
 scikit-learn
 sqlalchemy
 psycopg2-binary

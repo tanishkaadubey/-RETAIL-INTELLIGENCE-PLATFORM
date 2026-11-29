@@ -1,0 +1,29 @@
+{
+  "include": [
+    "backend",
+    "ml_service"
+  ],
+  "exclude": [
+    "**/venv",
+    "**/node_modules",
+    "**/__pycache__"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "backend",
+      "pythonVersion": "3.13",
+      "extraPaths": [
+        "backend",
+        "backend/venv/Lib/site-packages"
+      ]
+    },
+    {
+      "root": "ml_service",
+      "pythonVersion": "3.13",
+      "extraPaths": [
+        "ml_service",
+        "ml_service/venv/Lib/site-packages"
+      ]
+    }
+  ]
+}

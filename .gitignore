@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 trained_models/*.pkl
 ml_service/trained_models/*.pkl
+ml_service/outputs/

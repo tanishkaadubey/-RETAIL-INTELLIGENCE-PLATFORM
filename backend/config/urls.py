@@ -7,4 +7,6 @@ urlpatterns = [
     path("api/stores/", include("apps.stores.urls")),
     path("api/data/", include("apps.data_ingestion.urls")),
     path("api/dashboard/", include("apps.dashboard.urls")),
+    path("api/forecast/", include("apps.forecasting.urls")),
+    path("api/recommendations/", include("apps.recommendations.urls")),
 ]
