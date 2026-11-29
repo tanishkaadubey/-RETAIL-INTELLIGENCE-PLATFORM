@@ -67,3 +67,30 @@ class AuthAndRoleTests(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         names = [item["name"] for item in resp.data]
         self.assertEqual(names, ["Store Alpha"])
+
+    def test_store_manager_without_store_sees_no_stores(self):
+        unassigned = User.objects.create_user(
+            username="manager_none",
+            email="manager_none@example.com",
+            password="StrongPass123!",
+            role=User.Role.STORE_MANAGER,
+            store=None,
+        )
+        login_resp = self._login(unassigned.email, "StrongPass123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login_resp.data['access']}")
+        resp = self.client.get(reverse("store_list"))
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data, [])
+
+    def test_stores_requires_authentication(self):
+        resp = self.client.get(reverse("store_list"))
+        self.assertEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_login_rejects_wrong_password_and_inactive_user(self):
+        bad_pw = self._login("admin@example.com", "WrongPassword!")
+        self.assertEqual(bad_pw.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.manager.is_active = False
+        self.manager.save(update_fields=["is_active"])
+        inactive = self._login("manager@example.com", "StrongPass123!")
+        self.assertEqual(inactive.status_code, status.HTTP_401_UNAUTHORIZED)
