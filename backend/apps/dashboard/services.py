@@ -81,7 +81,7 @@ def parse_dashboard_filters(params, user) -> DashboardFilters:
 
 def get_filtered_sales(user, filters: DashboardFilters) -> QuerySet[Sale]:
     """Return Sale queryset scoped by user role and validated dashboard filters."""
-    qs = scope_queryset_by_store(Sale.objects.all(), user)
+    qs = scope_queryset_by_store(Sale.objects.select_related("store", "product"), user)
     if filters.store_id is not None:
         qs = qs.filter(store_id=filters.store_id)
     if filters.start_date is not None:
