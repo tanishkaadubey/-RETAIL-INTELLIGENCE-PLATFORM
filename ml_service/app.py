@@ -8,7 +8,10 @@ with gr.Blocks(title="Retail Intelligence ML Service") as demo:
         "FastAPI endpoints are live at `/health`, `/forecast/{store_id}/`, and `/recommend/{store_id}/`."
     )
 
-app = gr.mount_gradio_app(app, demo, path="/")
+try:
+    app = gr.mount_gradio_app(app, demo, path="/", ssr_mode=False)
+except TypeError:
+    app = gr.mount_gradio_app(app, demo, path="/")
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=7860)
