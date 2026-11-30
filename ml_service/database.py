@@ -1,12 +1,12 @@
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from decouple import Config, RepositoryEnv
+from decouple import Config, RepositoryEnv, config
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 _ROOT_ENV = Path(__file__).resolve().parent.parent / ".env"
-_cfg = Config(RepositoryEnv(str(_ROOT_ENV))) if _ROOT_ENV.is_file() else Config()
+_cfg = Config(RepositoryEnv(str(_ROOT_ENV))) if _ROOT_ENV.is_file() else config
 
 DB_NAME = _cfg("DB_NAME", default="retail_dashboard")
 DB_USER = _cfg("DB_USER", default="postgres")
