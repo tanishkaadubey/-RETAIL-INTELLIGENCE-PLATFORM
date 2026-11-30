@@ -9,7 +9,6 @@ app.include_router(forecast_router)
 app.include_router(recommendations_router)
 
 
-@app.get("/")
 @app.get("/health")
 @app.get("/health/", include_in_schema=False)
 def health_check():
