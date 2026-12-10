@@ -1,0 +1,19 @@
+sales_invalid.csv: expected problems (line number = line in the file, header is line 1)
+
+line 5: ERROR missing transaction_id  [transaction_id]
+line 8: ERROR duplicate line (same transaction_id + product)
+line 10: ERROR missing transaction_id  [transaction_id]
+line 14: ERROR negative quantity  [quantity]
+line 18: ERROR zero quantity  [quantity]
+line 22: ERROR date format MM-DD-YYYY (expected YYYY-MM-DD)  [sale_date]
+line 26: ERROR date format MM/DD/YYYY  [sale_date]
+line 30: ERROR unparseable date  [sale_date]
+line 34: ERROR amount is not a number  [amount]
+line 38: ERROR negative amount  [amount]
+line 42: ERROR missing store  [store]
+line 46: ERROR missing product  [product]
+line 50: ERROR date in the future  [sale_date]
+line 54: WARNING extreme outlier amount  [amount]
+line 58: WARNING inconsistent store casing (normalize)  [store]
+
+All other lines are valid. Total data lines: 61, problem lines: 15.

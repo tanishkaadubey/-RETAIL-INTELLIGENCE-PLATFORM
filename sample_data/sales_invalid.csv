@@ -1,0 +1,62 @@
+transaction_id,store,product,category,quantity,amount,sale_date
+TXN009084,Indore,Kiwi Lite,Phones,1,1850.00,2025-11-25
+TXN009084,Indore,Fast Charger 20W,Accessories,1,320.00,2025-11-25
+TXN009084,Indore,Power Bank 10000mAh,Accessories,1,480.00,2025-11-25
+,Bhopal,Phone Case,Accessories,1,140.00,2025-11-25
+TXN009086,Bhopal,Echo Pod Mini,Audio & Smart Home,1,1100.00,2025-11-25
+TXN009086,Bhopal,SD Card 64GB,Accessories,2,420.00,2025-11-25
+TXN009086,Bhopal,SD Card 64GB,Accessories,2,420.00,2025-11-25
+TXN009086,Bhopal,Phone Case,Accessories,1,140.00,2025-11-25
+,Bhopal,Candle Inferno,Accessories,1,430.00,2025-11-25
+TXN009087,Bhopal,USB Hub 7-port,Accessories,1,290.00,2025-11-25
+TXN009088,Jabalpur,Vega 5G,Phones,1,6200.00,2025-11-25
+TXN009088,Jabalpur,Screen Guard,Accessories,1,90.00,2025-11-25
+TXN009088,Jabalpur,Pulse Earbuds,Audio & Smart Home,-2,950.00,2025-11-25
+TXN009088,Jabalpur,SD Card 64GB,Accessories,1,210.00,2025-11-25
+TXN009089,Jabalpur,Echo Pod Mini,Audio & Smart Home,2,2200.00,2025-11-25
+TXN009090,Jabalpur,Pulse Earbuds,Audio & Smart Home,1,950.00,2025-11-25
+TXN009090,Jabalpur,Bluetooth Speaker,Audio & Smart Home,0,780.00,2025-11-25
+TXN009091,Indore,Olivia x460,Computing,1,1225.00,2025-11-26
+TXN009091,Indore,Wireless Mouse,Accessories,1,260.00,2025-11-26
+TXN009092,Indore,Screen Guard,Accessories,1,90.00,2025-11-26
+TXN009092,Indore,Wireless Mouse,Accessories,1,260.00,03-13-2025
+TXN009092,Indore,Bass Headphones,Audio & Smart Home,1,1350.00,2025-11-26
+TXN009093,Indore,Toshika 750,Computing,1,4320.00,2025-11-26
+TXN009093,Indore,Wireless Mouse,Accessories,1,260.00,2025-11-26
+TXN009093,Indore,Laptop Bag,Accessories,1,410.00,06/29/2025
+TXN009093,Indore,USB Hub 7-port,Accessories,1,290.00,2025-11-26
+TXN009093,Indore,Spark Smartwatch,Audio & Smart Home,1,1700.00,2025-11-26
+TXN009094,Indore,Vega 5G,Phones,1,6200.00,2025-11-26
+TXN009094,Indore,Fast Charger 20W,Accessories,1,320.00,not a date
+TXN009094,Indore,Phone Case,Accessories,1,140.00,2025-11-26
+TXN009094,Indore,Screen Guard,Accessories,1,90.00,2025-11-26
+TXN009094,Indore,Pulse Earbuds,Audio & Smart Home,1,950.00,2025-11-26
+TXN009095,Indore,Fast Charger 20W,Accessories,1,abc,2025-11-26
+TXN009096,Indore,pearTV,TVs,1,6310.00,2025-11-26
+TXN009096,Indore,HDMI Cable 2m,Accessories,1,180.00,2025-11-26
+TXN009096,Indore,TV Wall Mount,Accessories,1,360.00,2025-11-26
+TXN009096,Indore,Beat Soundbar 2.1,Audio & Smart Home,1,-450.00,2025-11-26
+TXN009097,Indore,Lucent 330S,Phones,1,1230.00,2025-11-26
+TXN009097,Indore,Screen Guard,Accessories,1,90.00,2025-11-26
+TXN009098,Indore,pearTV,TVs,1,6310.00,2025-11-26
+TXN009098,,Beat Soundbar 2.1,Audio & Smart Home,1,2700.00,2025-11-26
+TXN009099,Indore,Olivia x460,Computing,1,1225.00,2025-11-26
+TXN009100,Indore,Echo Pod Mini,Audio & Smart Home,2,2200.00,2025-11-26
+TXN009100,Indore,Screen Guard,Accessories,1,90.00,2025-11-26
+TXN009101,Indore,,Accessories,2,240.00,2025-11-26
+TXN009101,Indore,Echo Pod Mini,Audio & Smart Home,1,1100.00,2025-11-26
+TXN009102,Indore,Lumen 43 LED,TVs,1,4800.00,2025-11-26
+TXN009102,Indore,TV Wall Mount,Accessories,1,360.00,2025-11-26
+TXN009102,Indore,Beat Soundbar 2.1,Audio & Smart Home,1,2700.00,2031-01-15
+TXN009103,Indore,Lumen 43 LED,TVs,1,4800.00,2025-11-26
+TXN009103,Indore,HDMI Cable 2m,Accessories,1,180.00,2025-11-26
+TXN009104,Bhopal,Aero Book 14,Computing,1,7200.00,2025-11-26
+TXN009105,Bhopal,USB-C Cable,Accessories,1,9999999.00,2025-11-26
+TXN009106,Bhopal,Vega 5G,Phones,1,6200.00,2025-11-26
+TXN009106,Bhopal,Fast Charger 20W,Accessories,1,320.00,2025-11-26
+TXN009106,Bhopal,Phone Case,Accessories,1,140.00,2025-11-26
+TXN009106,BHOPAL,Screen Guard,Accessories,1,90.00,2025-11-26
+TXN009106,Bhopal,Webcam HD,Accessories,1,520.00,2025-11-26
+TXN009107,Bhopal,Lucent 330S,Phones,1,1230.00,2025-11-26
+TXN009107,Bhopal,Fast Charger 20W,Accessories,1,320.00,2025-11-26
+TXN009107,Bhopal,Phone Case,Accessories,1,140.00,2025-11-26

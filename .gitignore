@@ -1,0 +1,10 @@
+venv/
+.venv/
+node_modules/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+trained_models/*.pkl
+ml_service/trained_models/*.pkl
+ml_service/outputs/
