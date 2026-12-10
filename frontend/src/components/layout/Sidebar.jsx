@@ -104,10 +104,10 @@ function SidebarContent({
   };
 
   return (
-    <div className="relative flex h-full flex-col bg-slate-950 text-slate-300 dark:bg-[#0f1117]">
+    <div className="relative flex h-full flex-col bg-white text-slate-700 transition-colors duration-200 dark:bg-[#0f1117] dark:text-slate-300">
       {/* Brand Header */}
       <div
-        className={`flex h-16 items-center border-b border-slate-800/80 dark:border-[#1e2230] ${
+        className={`flex h-16 items-center border-b border-slate-200 dark:border-[#1e2230] ${
           collapsed ? 'justify-center px-3' : 'justify-between px-5'
         }`}
       >
@@ -122,10 +122,10 @@ function SidebarContent({
           </div>
           {!collapsed && (
             <div className="leading-tight">
-              <span className="block text-sm font-semibold tracking-tight text-white">
+              <span className="block text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
                 Retail Intelligence
               </span>
-              <span className="block text-[11px] font-medium text-slate-400">
+              <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Analytics Suite
               </span>
             </div>
@@ -138,7 +138,7 @@ function SidebarContent({
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white lg:hidden"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
@@ -151,8 +151,10 @@ function SidebarContent({
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          aria-controls="retail-intelligence-sidebar"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3 top-5 z-40 hidden h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-300 shadow-md transition-colors hover:border-blue-400 hover:bg-blue-600 hover:text-white dark:border-[#2e3446] dark:bg-[#1a1d27] lg:flex"
+          className="absolute -right-3 top-5 z-40 hidden h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-md transition-colors hover:border-blue-400 hover:bg-blue-600 hover:text-white dark:border-[#2e3446] dark:bg-[#1a1d27] dark:text-slate-300 lg:flex"
         >
           {collapsed ? (
             <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -186,8 +188,8 @@ function SidebarContent({
                   collapsed ? 'justify-center px-2.5' : 'gap-3 px-3'
                 } ${
                   isActive
-                    ? 'bg-blue-600/20 text-white ring-1 ring-blue-500/35'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100 dark:hover:bg-[#1a1d27]'
+                    ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/80 dark:bg-blue-600/20 dark:text-blue-300 dark:ring-blue-500/35'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1a1d27] dark:hover:text-slate-100'
                 }`
               }
             >
@@ -196,8 +198,8 @@ function SidebarContent({
                   <Icon
                     className={`h-5 w-5 shrink-0 transition-colors ${
                       isActive
-                        ? 'text-blue-400'
-                        : 'text-slate-500 group-hover:text-slate-300'
+                        ? 'text-blue-600 dark:text-blue-400'
+                        : 'text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300'
                     }`}
                   />
                   {!collapsed && <span>{item.label}</span>}
@@ -205,7 +207,7 @@ function SidebarContent({
                   {collapsed && (
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-slate-700/80 transition-opacity duration-150 group-hover:opacity-100"
+                      className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 dark:border-[#2e3446] dark:bg-[#1a1d27] dark:text-slate-200"
                     >
                       {item.label}
                     </span>
@@ -218,13 +220,13 @@ function SidebarContent({
       </nav>
 
       {/* Bottom Logout Action */}
-      <div className="border-t border-slate-800/80 p-3">
+      <div className="border-t border-slate-200 p-3 dark:border-[#1e2230]">
         <button
           type="button"
           onClick={handleLogout}
           title={collapsed ? 'Logout' : undefined}
           aria-label="Logout"
-          className={`group relative flex w-full cursor-pointer items-center rounded-xl py-2.5 text-sm font-medium text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 ${
+          className={`group relative flex w-full cursor-pointer items-center rounded-xl py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 ${
             collapsed ? 'justify-center px-2.5' : 'gap-3 px-3'
           }`}
         >
@@ -234,7 +236,7 @@ function SidebarContent({
           {collapsed && (
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-slate-700/80 transition-opacity duration-150 group-hover:opacity-100"
+              className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 dark:border-[#2e3446] dark:bg-[#1a1d27] dark:text-slate-200"
             >
               Logout
             </span>
@@ -255,7 +257,8 @@ export default function Sidebar({
     <>
       {/* Desktop Fixed Sidebar */}
       <aside
-        className={`hidden transition-[width] duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col ${
+        id="retail-intelligence-sidebar"
+        className={`hidden transition-[width] duration-200 ease-in-out lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col ${
           isCollapsed ? 'lg:w-20' : 'lg:w-64'
         }`}
       >
