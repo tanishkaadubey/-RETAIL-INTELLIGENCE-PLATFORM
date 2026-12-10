@@ -27,6 +27,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -39,7 +40,12 @@ import {
   getExportDateStamp,
   triggerPrintReport,
 } from '../utils/exportUtils';
-import { formatCompactINR, formatINR, formatShortDate } from '../utils/formatters';
+import {
+  formatCompactINR,
+  formatINR,
+  formatPercent,
+  formatShortDate,
+} from '../utils/formatters';
 import { isAdminUser } from '../utils/roleUtils';
 import { BRAND_COLORS, useChartTheme } from '../utils/themeTokens';
 
@@ -72,44 +78,19 @@ function computeStats(forecast) {
 /** Stat card used in the summary row */
 function StatCard({ icon: Icon, label, value, sub, accent = false }) {
   return (
-    <Card className={`print-break-inside-avoid ${accent ? 'border-t-2 border-t-[#2563EB]' : ''}`}>
-      <div className="flex items-start gap-4">
-        <div
-          className={`flex-shrink-0 rounded-lg p-2.5 ${
-            accent
-              ? 'bg-blue-50 dark:bg-blue-500/15'
-              : 'bg-slate-100 dark:bg-[#222634]'
-          }`}
-        >
-          <Icon
-            className={`h-5 w-5 ${
-              accent
-                ? 'text-blue-600 dark:text-blue-400'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {label}
-          </p>
-          <p
-            className={`mt-1 truncate text-xl font-bold ${
-              accent
-                ? 'text-blue-700 dark:text-blue-300'
-                : 'text-slate-900 dark:text-slate-50'
-            }`}
-          >
-            {value}
-          </p>
-          {sub && (
-            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-              {sub}
-            </p>
-          )}
-        </div>
-      </div>
-    </Card>
+    <MetricCard
+      label={label}
+      value={value}
+      supporting={sub}
+      icon={Icon}
+      iconClassName={
+        accent
+          ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
+          : 'bg-slate-100 text-slate-500 dark:bg-[#222634] dark:text-slate-400'
+      }
+      valueClassName={accent ? 'text-blue-700 dark:text-blue-300' : ''}
+      className={`print-break-inside-avoid ${accent ? 'border-t-2 border-t-[#2563EB]' : ''}`}
+    />
   );
 }
 
@@ -369,7 +350,7 @@ export default function ForecastPage() {
                 ]
               : []),
             ...(accuracyMape != null
-              ? [{ metric: 'MAPE (Error Metric)', value: `${Number(accuracyMape).toFixed(2)}%` }]
+              ? [{ metric: 'MAPE (Error Metric)', value: formatPercent(accuracyMape, { decimals: 2 }) }]
               : []),
           ],
         },
@@ -408,7 +389,7 @@ export default function ForecastPage() {
         { label: 'Forecast Period', value: `Next ${FORECAST_DAYS} Days` },
         { label: 'Generated', value: getExportDateStamp() },
         ...(accuracyMape != null
-          ? [{ label: 'MAPE (Error)', value: `${Number(accuracyMape).toFixed(2)}%` }]
+          ? [{ label: 'MAPE (Error)', value: formatPercent(accuracyMape, { decimals: 2 }) }]
           : []),
       ],
       kpis: stats
@@ -666,7 +647,7 @@ export default function ForecastPage() {
               <span className="flex-shrink-0 font-semibold text-amber-500">ⓘ</span>
               <span>
                 <span className="font-medium text-amber-700 dark:text-amber-400">
-                  MAPE: {Number(accuracyMape).toFixed(2)}%
+                  MAPE: {formatPercent(accuracyMape, { decimals: 2 })}
                 </span>{' '}
                 — Mean Absolute Percentage Error. This is an{' '}
                 <em>error</em> metric: lower values indicate more accurate

@@ -28,6 +28,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -45,6 +46,7 @@ import {
   formatCompactINR,
   formatINR,
   formatNumber,
+  formatPercent,
   formatShortDate,
   getAdvancedDateRangeParams,
 } from '../utils/formatters';
@@ -73,30 +75,21 @@ function growthBadge(value) {
             : 'text-rose-600 dark:text-rose-400'
       }`}
     >
-      {positive ? '▲' : neutral ? '—' : '▼'} {Math.abs(value).toFixed(1)}%
+      {positive ? '▲' : neutral ? '—' : '▼'} {formatPercent(Math.abs(value))}
     </span>
   );
 }
 
 function KpiCard({ label, value, growth, icon: Icon, color }) {
   return (
-    <Card className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
-        {Icon && (
-          <div
-            className="flex h-8 w-8 items-center justify-center rounded-lg"
-            style={{ backgroundColor: `${color}18` }}
-          >
-            <Icon className="h-4 w-4" style={{ color }} />
-          </div>
-        )}
-      </div>
-      <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{value}</span>
-      {growth !== undefined && <div>{growthBadge(growth)}</div>}
-    </Card>
+    <MetricCard
+      label={label}
+      value={value}
+      supporting={growth !== undefined ? growthBadge(growth) : null}
+      icon={Icon}
+      iconClassName="bg-slate-100 text-slate-500 dark:bg-[#222634] dark:text-slate-400"
+      indicatorColor={color}
+    />
   );
 }
 
@@ -138,12 +131,14 @@ function CustomTooltip({ active, payload, label, theme }) {
   );
 }
 
-function SortableHeader({ label, sortKey, sortConfig, onSort }) {
+function SortableHeader({ label, sortKey, sortConfig, onSort, numeric = false }) {
   const active = sortConfig.key === sortKey;
   const arrow = active ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : '';
   return (
     <th
-      className="cursor-pointer select-none whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+      className={`cursor-pointer select-none whitespace-nowrap px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 ${
+        numeric ? 'text-right' : 'text-left'
+      }`}
       onClick={() => onSort(sortKey)}
     >
       {label}
@@ -279,8 +274,8 @@ export default function SalesComparisonPage() {
     { label: 'Orders', value: (r) => formatNumber(r.orders) },
     { label: 'ATV', value: (r) => formatINR(r.atv, { alwaysDecimals: true }) },
     { label: 'Units Sold', value: (r) => formatNumber(r.units_sold) },
-    { label: 'Revenue Share %', value: (r) => `${r.revenue_contribution_pct}%` },
-    { label: 'Growth %', value: (r) => (r.revenue_growth_pct != null ? `${r.revenue_growth_pct}%` : 'N/A') },
+    { label: 'Revenue Share %', value: (r) => formatPercent(r.revenue_contribution_pct) },
+    { label: 'Growth %', value: (r) => formatPercent(r.revenue_growth_pct) },
   ];
 
   const handleExportExcel = () =>
@@ -328,7 +323,7 @@ export default function SalesComparisonPage() {
       kpis: [
         { label: 'Total Revenue', value: formatINR(kpis.total_revenue ?? 0) },
         { label: 'Total Orders', value: formatNumber(kpis.total_orders ?? 0) },
-        { label: 'ATV', value: formatINR(kpis.average_transaction_value ?? 0) },
+        { label: 'ATV', value: formatINR(kpis.average_transaction_value ?? 0, { alwaysDecimals: true }) },
         { label: 'Units Sold', value: formatNumber(kpis.units_sold ?? 0) },
       ],
       charts: [
@@ -534,7 +529,7 @@ export default function SalesComparisonPage() {
       {/* KPI Cards */}
       {!loading && !error && data && (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-4">
             <KpiCard
               label="Total Revenue"
               value={formatINR(kpis.total_revenue ?? 0)}
@@ -549,7 +544,7 @@ export default function SalesComparisonPage() {
             />
             <KpiCard
               label="Avg Transaction"
-              value={formatINR(kpis.average_transaction_value ?? 0)}
+              value={formatINR(kpis.average_transaction_value ?? 0, { alwaysDecimals: true })}
               growth={kpis.atv_growth_pct}
               color={BRAND_COLORS.cyan}
             />
@@ -561,12 +556,12 @@ export default function SalesComparisonPage() {
             />
             <KpiCard
               label="Revenue Growth"
-              value={kpis.revenue_growth_pct != null ? `${kpis.revenue_growth_pct}%` : 'N/A'}
+              value={kpis.revenue_growth_pct != null ? formatPercent(kpis.revenue_growth_pct) : 'N/A'}
               color={BRAND_COLORS.amber}
             />
             <KpiCard
               label="Orders Growth"
-              value={kpis.orders_growth_pct != null ? `${kpis.orders_growth_pct}%` : 'N/A'}
+              value={kpis.orders_growth_pct != null ? formatPercent(kpis.orders_growth_pct) : 'N/A'}
               color={BRAND_COLORS.coral}
             />
             <KpiCard
@@ -623,7 +618,7 @@ export default function SalesComparisonPage() {
                     outerRadius={82}
                     dataKey="value"
                     paddingAngle={3}
-                    label={({ name, pct }) => `${name} (${pct}%)`}
+                    label={({ name, pct }) => `${name} (${formatPercent(pct)})`}
                   >
                     {donutData.map((_, idx) => (
                       <Cell key={idx} fill={VIBRANT_PALETTE[idx % VIBRANT_PALETTE.length]} />
@@ -764,12 +759,12 @@ export default function SalesComparisonPage() {
                       <th className="px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         Store
                       </th>
-                      <SortableHeader label="Revenue" sortKey="revenue" sortConfig={sortConfig} onSort={handleSort} />
-                      <SortableHeader label="Orders" sortKey="orders" sortConfig={sortConfig} onSort={handleSort} />
-                      <SortableHeader label="ATV" sortKey="atv" sortConfig={sortConfig} onSort={handleSort} />
-                      <SortableHeader label="Units" sortKey="units_sold" sortConfig={sortConfig} onSort={handleSort} />
-                      <SortableHeader label="Share" sortKey="revenue_contribution_pct" sortConfig={sortConfig} onSort={handleSort} />
-                      <SortableHeader label="Growth" sortKey="revenue_growth_pct" sortConfig={sortConfig} onSort={handleSort} />
+                      <SortableHeader label="Revenue" sortKey="revenue" sortConfig={sortConfig} onSort={handleSort} numeric />
+                      <SortableHeader label="Orders" sortKey="orders" sortConfig={sortConfig} onSort={handleSort} numeric />
+                      <SortableHeader label="ATV" sortKey="atv" sortConfig={sortConfig} onSort={handleSort} numeric />
+                      <SortableHeader label="Units" sortKey="units_sold" sortConfig={sortConfig} onSort={handleSort} numeric />
+                      <SortableHeader label="Share" sortKey="revenue_contribution_pct" sortConfig={sortConfig} onSort={handleSort} numeric />
+                      <SortableHeader label="Growth" sortKey="revenue_growth_pct" sortConfig={sortConfig} onSort={handleSort} numeric />
                     </tr>
                   </thead>
                   <tbody>
@@ -794,22 +789,22 @@ export default function SalesComparisonPage() {
                             {[r.location, r.region].filter(Boolean).join(' · ')}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                           {formatINR(r.revenue)}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                           {formatNumber(r.orders)}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
-                          {formatINR(r.atv)}
+                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                          {formatINR(r.atv, { alwaysDecimals: true })}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                           {formatNumber(r.units_sold)}
                         </td>
-                        <td className="px-3 py-2.5">
-                          <Badge variant="primary">{r.revenue_contribution_pct}%</Badge>
+                        <td className="px-3 py-2.5 text-right tabular-nums">
+                          <Badge variant="primary">{formatPercent(r.revenue_contribution_pct)}</Badge>
                         </td>
-                        <td className="px-3 py-2.5">{growthBadge(r.revenue_growth_pct)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{growthBadge(r.revenue_growth_pct)}</td>
                       </tr>
                     ))}
                   </tbody>
