@@ -33,6 +33,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -50,6 +51,7 @@ import {
   formatCompactINR,
   formatINR,
   formatNumber,
+  formatPercent,
   formatShortDate,
   getAdvancedDateRangeParams,
 } from '../utils/formatters';
@@ -84,35 +86,21 @@ function GrowthText({ value }) {
             : 'text-rose-600 dark:text-rose-400'
       }`}
     >
-      {positive ? '▲' : neutral ? '—' : '▼'} {Math.abs(value).toFixed(1)}%
+      {positive ? '▲' : neutral ? '—' : '▼'} {formatPercent(Math.abs(value))}
     </span>
   );
 }
 
 function StatCard({ label, value, sub, growth, accent = BRAND_COLORS.electricBlue }) {
   return (
-    <Card padding="p-4" className="flex flex-col justify-between gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
-        <span
-          className="h-2 w-2 rounded-full"
-          style={{ backgroundColor: accent }}
-          aria-hidden="true"
-        />
-      </div>
-      <div className="text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl">
-        {value}
-      </div>
-      {growth !== undefined ? (
-        <div>
-          <GrowthText value={growth} />
-        </div>
-      ) : sub ? (
-        <div className="truncate text-xs text-slate-500 dark:text-slate-400">{sub}</div>
-      ) : null}
-    </Card>
+    <MetricCard
+      label={label}
+      value={value}
+      supporting={
+        growth !== undefined ? <GrowthText value={growth} /> : sub
+      }
+      indicatorColor={accent}
+    />
   );
 }
 
@@ -285,7 +273,7 @@ export default function AdvancedAnalyticsPage() {
               { key: 'units_sold', label: 'Units Sold' },
               { key: 'order_count', label: 'Orders' },
               { label: 'ATV', value: (r) => r.atv },
-              { label: 'Share %', value: (r) => `${r.revenue_contribution_pct}%` },
+              { label: 'Share %', value: (r) => formatPercent(r.revenue_contribution_pct) },
             ],
             rows: drillData.products || [],
           },
@@ -324,8 +312,8 @@ export default function AdvancedAnalyticsPage() {
             { key: 'units_sold', label: 'Units Sold' },
             { key: 'order_count', label: 'Orders' },
             { key: 'atv', label: 'ATV (INR)' },
-            { label: 'Share %', value: (r) => `${r.revenue_contribution_pct}%` },
-            { label: 'Growth %', value: (r) => (r.growth_pct != null ? `${r.growth_pct}%` : 'N/A') },
+            { label: 'Share %', value: (r) => formatPercent(r.revenue_contribution_pct) },
+            { label: 'Growth %', value: (r) => formatPercent(r.growth_pct) },
           ],
           rows: categories,
         },
@@ -338,7 +326,7 @@ export default function AdvancedAnalyticsPage() {
             { key: 'revenue', label: 'Revenue (INR)' },
             { key: 'units_sold', label: 'Units Sold' },
             { key: 'order_count', label: 'Orders' },
-            { label: 'Share %', value: (r) => `${r.revenue_contribution_pct}%` },
+            { label: 'Share %', value: (r) => formatPercent(r.revenue_contribution_pct) },
           ],
           rows: topProducts,
         },
@@ -369,7 +357,7 @@ export default function AdvancedAnalyticsPage() {
         { key: 'revenue', label: 'Revenue (INR)' },
         { key: 'units_sold', label: 'Units Sold' },
         { key: 'order_count', label: 'Orders' },
-        { label: 'Share %', value: (r) => `${r.revenue_contribution_pct}%` },
+        { label: 'Share %', value: (r) => formatPercent(r.revenue_contribution_pct) },
       ],
       rows: overviewData?.top_products || [],
     });
@@ -391,7 +379,7 @@ export default function AdvancedAnalyticsPage() {
         ? [
             { label: 'Total Revenue', value: formatINR(kpis.total_revenue ?? 0) },
             { label: 'Avg Daily Rev', value: formatINR(kpis.average_daily_revenue ?? 0) },
-            { label: 'Avg Order Val', value: formatINR(kpis.average_order_value ?? 0) },
+            { label: 'Avg Order Val', value: formatINR(kpis.average_order_value ?? 0, { alwaysDecimals: true }) },
             { label: 'Total Orders', value: formatNumber(kpis.total_orders ?? 0) },
           ]
         : [],
@@ -410,7 +398,7 @@ export default function AdvancedAnalyticsPage() {
                 { label: 'Revenue', value: (r) => formatINR(r.revenue) },
                 { label: 'Units', value: (r) => formatNumber(r.units_sold) },
                 { label: 'Orders', value: (r) => formatNumber(r.order_count) },
-                { label: 'Share', value: (r) => `${r.revenue_contribution_pct}%` },
+                { label: 'Share', value: (r) => formatPercent(r.revenue_contribution_pct) },
               ],
               rows: overviewData?.categories || [],
             },
@@ -672,7 +660,7 @@ export default function AdvancedAnalyticsPage() {
             />
             <StatCard
               label="Avg Ticket"
-              value={formatINR(drillData.category?.atv ?? 0)}
+              value={formatINR(drillData.category?.atv ?? 0, { alwaysDecimals: true })}
               accent={BRAND_COLORS.amber}
             />
           </div>
@@ -714,11 +702,11 @@ export default function AdvancedAnalyticsPage() {
                   <tr className="border-b border-slate-200 dark:border-[#2e3446]">
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">#</th>
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Product</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">ATV</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Category Share</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">ATV</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Category Share</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -732,20 +720,20 @@ export default function AdvancedAnalyticsPage() {
                       <td className="px-3 py-2 font-medium text-blue-600 dark:text-blue-400">
                         {p.product_name}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {formatINR(p.revenue)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(p.units_sold)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(p.order_count)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
-                        {formatINR(p.atv)}
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                        {formatINR(p.atv, { alwaysDecimals: true })}
                       </td>
-                      <td className="px-3 py-2">
-                        <Badge variant="violet">{p.revenue_contribution_pct}%</Badge>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        <Badge variant="violet">{formatPercent(p.revenue_contribution_pct)}</Badge>
                       </td>
                     </tr>
                   ))}
@@ -759,7 +747,7 @@ export default function AdvancedAnalyticsPage() {
       {/* DRILL-DOWN: PRODUCT */}
       {!loading && !error && currentDrill?.level === 'product' && drillData && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6">
             <StatCard
               label="Revenue"
               value={formatINR(drillData.product?.revenue ?? 0)}
@@ -783,12 +771,12 @@ export default function AdvancedAnalyticsPage() {
             />
             <StatCard
               label="Avg Unit Price"
-              value={formatINR(drillData.product?.avg_unit_price ?? 0)}
+              value={formatINR(drillData.product?.avg_unit_price ?? 0, { alwaysDecimals: true })}
               accent={BRAND_COLORS.amber}
             />
             <StatCard
               label="Scope Share"
-              value={`${drillData.product?.contribution_pct ?? 0}%`}
+              value={formatPercent(drillData.product?.contribution_pct ?? 0)}
               accent={BRAND_COLORS.orange}
             />
           </div>
@@ -826,9 +814,9 @@ export default function AdvancedAnalyticsPage() {
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-[#2e3446]">
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Store</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units Sold</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units Sold</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -840,13 +828,13 @@ export default function AdvancedAnalyticsPage() {
                       <td className="px-3 py-2 font-medium text-slate-900 dark:text-slate-100">
                         {sb.store_name}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {formatINR(sb.revenue)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(sb.units_sold)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(sb.orders)}
                       </td>
                     </tr>
@@ -870,7 +858,7 @@ export default function AdvancedAnalyticsPage() {
       {!loading && !error && !currentDrill && overviewData && kpis.total_orders > 0 && (
         <>
           {/* KPI Strip */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-4 2xl:grid-cols-8">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-4 2xl:grid-cols-4">
             <StatCard
               label="Total Revenue"
               value={formatINR(kpis.total_revenue)}
@@ -879,13 +867,13 @@ export default function AdvancedAnalyticsPage() {
             />
             <StatCard
               label="Avg Daily Rev"
-              value={formatINR(kpis.average_daily_revenue)}
+              value={formatINR(kpis.average_daily_revenue, { alwaysDecimals: true })}
               sub={`${kpis.active_days} active days`}
               accent={BRAND_COLORS.violet}
             />
             <StatCard
               label="Avg Order Value"
-              value={formatINR(kpis.average_order_value)}
+              value={formatINR(kpis.average_order_value, { alwaysDecimals: true })}
               accent={BRAND_COLORS.cyan}
             />
             <StatCard
@@ -1038,12 +1026,12 @@ export default function AdvancedAnalyticsPage() {
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-[#2e3446]">
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Category</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">ATV</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Share</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Growth</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">ATV</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Share</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Growth</th>
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Top Product</th>
                   </tr>
                 </thead>
@@ -1061,22 +1049,22 @@ export default function AdvancedAnalyticsPage() {
                         />
                         {cat.category}
                       </td>
-                      <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {formatINR(cat.revenue)}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(cat.order_count)}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(cat.units_sold)}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
-                        {formatINR(cat.atv)}
+                      <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                        {formatINR(cat.atv, { alwaysDecimals: true })}
                       </td>
-                      <td className="px-3 py-2.5">
-                        <Badge variant="primary">{cat.revenue_contribution_pct}%</Badge>
+                      <td className="px-3 py-2.5 text-right tabular-nums">
+                        <Badge variant="primary">{formatPercent(cat.revenue_contribution_pct)}</Badge>
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-3 py-2.5 text-right tabular-nums">
                         <GrowthText value={cat.growth_pct} />
                       </td>
                       <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -1133,10 +1121,10 @@ export default function AdvancedAnalyticsPage() {
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Rank</th>
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Product</th>
                     <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Category</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
-                    <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Share</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Units</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Orders</th>
+                    <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Share</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1151,17 +1139,17 @@ export default function AdvancedAnalyticsPage() {
                         {p.product_name}
                       </td>
                       <td className="px-3 py-2 text-slate-600 dark:text-slate-300">{p.category}</td>
-                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {formatINR(p.revenue)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(p.units_sold)}
                       </td>
-                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {formatNumber(p.order_count)}
                       </td>
-                      <td className="px-3 py-2">
-                        <Badge variant="cyan">{p.revenue_contribution_pct}%</Badge>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        <Badge variant="cyan">{formatPercent(p.revenue_contribution_pct)}</Badge>
                       </td>
                     </tr>
                   ))}
