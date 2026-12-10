@@ -45,6 +45,10 @@
     transition: background-color 0.15s ease, color 0.15s ease;
     overflow-x: hidden;
   }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .print-only {

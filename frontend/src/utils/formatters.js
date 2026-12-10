@@ -14,6 +14,15 @@ const inrPreciseFormatter = new Intl.NumberFormat('en-IN', {
 
 const numberFormatter = new Intl.NumberFormat('en-IN');
 
+const percentFormatter = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const precisePercentFormatter = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export const DATE_RANGE_OPTIONS = [
   { id: '30d', label: 'Last 30 Days', days: 30 },
   { id: '90d', label: 'Last 90 Days', days: 90 },
@@ -73,6 +82,17 @@ export function formatNumber(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return '0';
   return numberFormatter.format(num);
+}
+
+/**
+ * Format a percentage value with consistent Indian grouping and precision.
+ */
+export function formatPercent(value, { decimals = 1 } = {}) {
+  if (value == null || value === '') return '—';
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '—';
+  const formatter = decimals === 2 ? precisePercentFormatter : percentFormatter;
+  return `${formatter.format(num)}%`;
 }
 
 /**
