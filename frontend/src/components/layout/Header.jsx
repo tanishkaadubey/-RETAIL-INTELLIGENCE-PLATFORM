@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getNotifications, markAllAlertsRead, updateAlertStatus } from '../../api/alertsService';
 import { useAuthStore } from '../../store/authStore';
@@ -42,10 +42,13 @@ const ROUTE_TITLES = {
 export default function Header({ onOpenMobileNav }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const storeRef = useRef(null);
   const profileRef = useRef(null);
   const notifRef = useRef(null);
+  const storeTriggerRef = useRef(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState({ unread_count: 0, recent: [] });
   const [notifLoading, setNotifLoading] = useState(false);
 
@@ -99,6 +102,9 @@ export default function Header({ onOpenMobileNav }) {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setProfileOpen(false);
       }
+      if (storeRef.current && !storeRef.current.contains(event.target)) {
+        setStoreMenuOpen(false);
+      }
       if (notifRef.current && !notifRef.current.contains(event.target)) {
         setNotifOpen(false);
       }
@@ -107,6 +113,7 @@ export default function Header({ onOpenMobileNav }) {
       if (event.key === 'Escape') {
         setProfileOpen(false);
         setNotifOpen(false);
+        setStoreMenuOpen(false);
       }
     };
 
@@ -121,6 +128,45 @@ export default function Header({ onOpenMobileNav }) {
   const handleNavigate = (path) => {
     setProfileOpen(false);
     navigate(path);
+  };
+
+  const storeOptions = [
+    { id: '', name: 'All Stores' },
+    ...stores.map((store) => ({ id: String(store.id), name: store.name })),
+  ];
+  const selectedStore = stores.find(
+    (store) =>
+      selectedStoreId !== null && String(store.id) === String(selectedStoreId)
+  );
+  const selectedStoreValue =
+    selectedStoreId === null ? '' : String(selectedStoreId);
+  const selectedStoreName = selectedStore?.name || 'All Stores';
+
+  const handleStoreMenuKeyDown = (event) => {
+    const options = storeRef.current?.querySelectorAll('[role="option"]');
+    if (!options?.length) return;
+
+    const activeIndex = Array.from(options).indexOf(document.activeElement);
+    let nextIndex = activeIndex;
+    if (event.key === 'ArrowDown') {
+      nextIndex = activeIndex < options.length - 1 ? activeIndex + 1 : 0;
+    } else if (event.key === 'ArrowUp') {
+      nextIndex = activeIndex > 0 ? activeIndex - 1 : options.length - 1;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = options.length - 1;
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setStoreMenuOpen(false);
+      storeTriggerRef.current?.focus();
+      return;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    options[nextIndex]?.focus();
   };
 
   const handleLogout = () => {
@@ -154,23 +200,108 @@ export default function Header({ onOpenMobileNav }) {
         {/* Store Selector (Admin Only) vs Assigned Store Badge (Store Manager) */}
         {isAdmin ? (
           <div className="flex items-center gap-1.5">
-            <div className="relative flex items-center">
-              <StoreIcon className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400 dark:text-slate-500" />
-              <select
+            <div className="relative" ref={storeRef}>
+              <button
+                ref={storeTriggerRef}
+                type="button"
                 aria-label="Select store scope"
-                value={selectedStoreId === null ? '' : String(selectedStoreId)}
-                onChange={(event) => setSelectedStoreId(event.target.value || null)}
+                aria-haspopup="listbox"
+                aria-expanded={storeMenuOpen}
+                aria-controls="store-scope-options"
                 disabled={storesLoading && stores.length === 0}
-                className="h-9 max-w-[120px] cursor-pointer appearance-none rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-7 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-white focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2e3446] dark:bg-[#222634] dark:text-slate-200 dark:hover:border-[#3b4257] dark:hover:bg-[#2a2e3e] dark:focus:border-blue-400 sm:max-w-none sm:pr-8 sm:text-sm"
+                onClick={() => {
+                  const nextOpen = !storeMenuOpen;
+                  setStoreMenuOpen(nextOpen);
+                  if (nextOpen) {
+                    requestAnimationFrame(() =>
+                      storeRef.current
+                        ?.querySelector('[role="option"][aria-selected="true"]')
+                        ?.focus()
+                    );
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === 'ArrowDown' ||
+                    event.key === 'Enter' ||
+                    event.key === ' '
+                  ) {
+                    event.preventDefault();
+                    setStoreMenuOpen(true);
+                    requestAnimationFrame(() =>
+                      storeRef.current
+                        ?.querySelector('[role="option"][aria-selected="true"]')
+                        ?.focus()
+                    );
+                  }
+                }}
+                className="inline-flex h-9 max-w-[150px] cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#334155] dark:bg-[#172033] dark:text-[#E2E8F0] dark:hover:border-slate-500 dark:hover:bg-[#263449] sm:max-w-none sm:px-3 sm:text-sm"
               >
-                <option value="">All Stores</option>
-                {stores.map((store) => (
-                  <option key={store.id} value={store.id}>
-                    {store.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                <StoreIcon className="h-4 w-4 shrink-0 text-blue-600 dark:text-[#60A5FA]" />
+                <span className="truncate">{selectedStoreName}</span>
+                <ChevronDownIcon
+                  className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 dark:text-slate-400 ${
+                    storeMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {storeMenuOpen && (
+                <div
+                  role="listbox"
+                  id="store-scope-options"
+                  aria-label="Store scope options"
+                  onKeyDown={handleStoreMenuKeyDown}
+                  className="absolute right-0 z-50 mt-2 w-52 origin-top-right rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-[#334155] shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 dark:border-[#334155] dark:bg-[#172033] dark:text-[#E2E8F0] dark:shadow-black/25 dark:ring-white/5"
+                >
+                  {storeOptions.map((option, index) => {
+                    const selected = option.id === selectedStoreValue;
+                    return (
+                      <Fragment key={option.id || 'all-stores'}>
+                        {index === 1 && (
+                          <div
+                            className="my-1.5 border-t border-[#F1F5F9] dark:border-slate-700/80"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          tabIndex={selected ? 0 : -1}
+                          onClick={() => {
+                            setSelectedStoreId(option.id || null);
+                            setStoreMenuOpen(false);
+                            storeTriggerRef.current?.focus();
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+                            selected
+                              ? 'bg-[#EFF6FF] font-semibold text-[#2563EB] dark:bg-[#233B61] dark:text-[#60A5FA]'
+                              : 'text-[#334155] hover:bg-[#F1F5F9] dark:text-[#E2E8F0] dark:hover:bg-[#263449]'
+                          }`}
+                        >
+                          <span>{option.name}</span>
+                          {selected && (
+                            <svg
+                              className="h-4 w-4 shrink-0"
+                              viewBox="0 0 20 20"
+                              fill="none"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="m5 10 3.2 3.2L15.5 6"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          )}
+                        </button>
+                      </Fragment>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {storesLoading && (
