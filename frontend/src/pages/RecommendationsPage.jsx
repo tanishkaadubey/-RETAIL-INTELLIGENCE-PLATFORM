@@ -21,6 +21,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -34,6 +35,7 @@ import {
   triggerPrintReport,
 } from '../utils/exportUtils';
 import { isAdminUser } from '../utils/roleUtils';
+import { formatPercent } from '../utils/formatters';
 
 const SERVICE_UNAVAILABLE_MESSAGE =
   'Recommendation service is not available. Please try again later.';
@@ -43,7 +45,7 @@ const SERVICE_UNAVAILABLE_MESSAGE =
  */
 function formatPercentMetric(value) {
   if (value == null || Number.isNaN(Number(value))) return '—';
-  return `${(Number(value) * 100).toFixed(1)}%`;
+  return formatPercent(Number(value) * 100);
 }
 
 /**
@@ -108,46 +110,19 @@ function buildAvailableProducts(rules, topProducts) {
 
 function SummaryStatCard({ icon: Icon, label, value, sub, accent = false }) {
   return (
-    <Card
+    <MetricCard
+      label={label}
+      value={value}
+      supporting={sub}
+      icon={Icon}
+      iconClassName={
+        accent
+          ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
+          : 'bg-slate-100 text-slate-500 dark:bg-[#222634] dark:text-slate-400'
+      }
+      valueClassName={accent ? 'text-blue-700 dark:text-blue-300' : ''}
       className={`print-break-inside-avoid ${accent ? 'border-t-2 border-t-[#2563EB]' : ''}`}
-    >
-      <div className="flex items-start gap-4">
-        <div
-          className={`shrink-0 rounded-lg p-2.5 ${
-            accent
-              ? 'bg-blue-50 dark:bg-blue-500/15'
-              : 'bg-slate-100 dark:bg-[#222634]'
-          }`}
-        >
-          <Icon
-            className={`h-5 w-5 ${
-              accent
-                ? 'text-blue-600 dark:text-blue-400'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {label}
-          </p>
-          <p
-            className={`mt-1 truncate text-xl font-bold ${
-              accent
-                ? 'text-blue-700 dark:text-blue-300'
-                : 'text-slate-900 dark:text-slate-50'
-            }`}
-          >
-            {value}
-          </p>
-          {sub && (
-            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-              {sub}
-            </p>
-          )}
-        </div>
-      </div>
-    </Card>
+    />
   );
 }
 

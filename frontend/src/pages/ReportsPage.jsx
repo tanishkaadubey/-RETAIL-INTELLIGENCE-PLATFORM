@@ -27,6 +27,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -44,6 +45,7 @@ import {
   formatCompactINR,
   formatINR,
   formatNumber,
+  formatPercent,
   formatShortDate,
   getAdvancedDateRangeParams,
 } from '../utils/formatters';
@@ -78,7 +80,7 @@ function growthIndicator(value) {
             : 'text-rose-600 dark:text-rose-400'
       }`}
     >
-      {positive ? '▲' : neutral ? '—' : '▼'} {Math.abs(value).toFixed(1)}%
+      {positive ? '▲' : neutral ? '—' : '▼'} {formatPercent(Math.abs(value))}
     </span>
   );
 }
@@ -341,7 +343,7 @@ export default function ReportsPage() {
       kpis: [
         { label: 'Total Revenue', value: formatINR(kpis.total_revenue) },
         { label: 'Total Orders', value: formatNumber(kpis.total_orders) },
-        { label: 'Avg Transaction Value', value: formatINR(kpis.average_transaction_value) },
+        { label: 'Avg Transaction Value', value: formatINR(kpis.average_transaction_value, { alwaysDecimals: true }) },
         { label: 'Units Sold', value: formatNumber(kpis.units_sold) },
       ],
       charts: trendChartRef.current
@@ -539,55 +541,36 @@ export default function ReportsPage() {
         <>
           {/* Executive KPI Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27] sm:p-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Revenue
-              </p>
-              <p className="mt-2 truncate text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
-                {formatINR(kpis.total_revenue)}
-              </p>
-              <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>vs previous period:</span>
-                {growthIndicator(kpis.revenue_growth_pct)}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27] sm:p-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Orders
-              </p>
-              <p className="mt-2 truncate text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
-                {formatNumber(kpis.total_orders)}
-              </p>
-              <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>vs previous period:</span>
-                {growthIndicator(kpis.orders_growth_pct)}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27] sm:p-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Average Transaction Value
-              </p>
-              <p className="mt-2 truncate text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
-                {formatINR(kpis.average_transaction_value)}
-              </p>
-              <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Revenue / Orders</span>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27] sm:p-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Units Sold
-              </p>
-              <p className="mt-2 truncate text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
-                {formatNumber(kpis.units_sold)}
-              </p>
-              <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Total quantity sold</span>
-              </div>
-            </div>
+            <MetricCard
+              label="Total Revenue"
+              value={formatINR(kpis.total_revenue)}
+              supporting={
+                <span className="flex items-center gap-2">
+                  <span>vs previous period:</span>
+                  {growthIndicator(kpis.revenue_growth_pct)}
+                </span>
+              }
+            />
+            <MetricCard
+              label="Total Orders"
+              value={formatNumber(kpis.total_orders)}
+              supporting={
+                <span className="flex items-center gap-2">
+                  <span>vs previous period:</span>
+                  {growthIndicator(kpis.orders_growth_pct)}
+                </span>
+              }
+            />
+            <MetricCard
+              label="Average Transaction Value"
+              value={formatINR(kpis.average_transaction_value, { alwaysDecimals: true })}
+              supporting="Revenue / Orders"
+            />
+            <MetricCard
+              label="Units Sold"
+              value={formatNumber(kpis.units_sold)}
+              supporting="Total quantity sold"
+            />
           </div>
 
           {/* Charts Row: Sales Trend + Store Contribution */}
@@ -694,7 +677,7 @@ export default function ReportsPage() {
                       </span>
                     </div>
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
-                      {s.revenue_contribution_pct?.toFixed(1)}%
+                      {formatPercent(s.revenue_contribution_pct)}
                     </span>
                   </div>
                 ))}
@@ -867,10 +850,10 @@ export default function ReportsPage() {
                         {formatNumber(c.units_sold)}
                       </td>
                       <td className="py-2.5 pr-4 text-right text-slate-600 dark:text-slate-300">
-                        {formatINR(c.atv)}
+                        {formatINR(c.atv, { alwaysDecimals: true })}
                       </td>
                       <td className="py-2.5 pr-4 text-right text-slate-600 dark:text-slate-300">
-                        {c.revenue_contribution_pct?.toFixed(1)}%
+                        {formatPercent(c.revenue_contribution_pct)}
                       </td>
                       <td className="py-2.5 text-right">{growthIndicator(c.growth_pct)}</td>
                     </tr>

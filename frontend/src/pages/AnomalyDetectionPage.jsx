@@ -35,6 +35,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -51,6 +52,7 @@ import {
   ADVANCED_DATE_RANGE_OPTIONS,
   formatINR,
   formatNumber,
+  formatPercent,
   formatShortDate,
   getAdvancedDateRangeParams,
 } from '../utils/formatters';
@@ -285,7 +287,7 @@ export default function AnomalyDetectionPage() {
     { key: 'anomaly_type_label', label: 'Pattern Type' },
     { key: 'actual_value', label: 'Actual Value' },
     { key: 'expected_value', label: 'Expected Baseline' },
-    { label: 'Deviation %', value: (r) => `${r.deviation_pct >= 0 ? '+' : ''}${r.deviation_pct}%` },
+    { label: 'Deviation %', value: (r) => `${r.deviation_pct >= 0 ? '+' : ''}${formatPercent(r.deviation_pct)}` },
     { key: 'severity', label: 'Severity' },
     { key: 'detection_method', label: 'Detection Method' },
     { key: 'status', label: 'Investigation Status' },
@@ -577,53 +579,37 @@ export default function AnomalyDetectionPage() {
         <>
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-            <Card padding="p-4">
-              <span className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">
-                Total Patterns
-              </span>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-50">
-                {formatNumber(kpis.total ?? 0)}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {formatNumber(kpis.open_count ?? 0)} open · {formatNumber(kpis.resolved_count ?? 0)} resolved
-              </span>
-            </Card>
-            <Card padding="p-4">
-              <span className="text-xs font-medium uppercase text-rose-600 dark:text-rose-400">
-                High Severity
-              </span>
-              <p className="mt-1 text-2xl font-bold text-rose-600 dark:text-rose-400">
-                {formatNumber(kpis.high ?? 0)}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Immediate review</span>
-            </Card>
-            <Card padding="p-4">
-              <span className="text-xs font-medium uppercase text-amber-600 dark:text-amber-400">
-                Medium Severity
-              </span>
-              <p className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">
-                {formatNumber(kpis.medium ?? 0)}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Notable deviation</span>
-            </Card>
-            <Card padding="p-4">
-              <span className="text-xs font-medium uppercase text-cyan-600 dark:text-cyan-400">
-                Low Severity
-              </span>
-              <p className="mt-1 text-2xl font-bold text-cyan-600 dark:text-cyan-400">
-                {formatNumber(kpis.low ?? 0)}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Minor outlier</span>
-            </Card>
-            <Card padding="p-4">
-              <span className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">
-                Stores Affected
-              </span>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-50">
-                {formatNumber(kpis.stores_affected ?? 0)}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Within active scope</span>
-            </Card>
+            <MetricCard
+              label="Total Patterns"
+              value={formatNumber(kpis.total ?? 0)}
+              supporting={`${formatNumber(kpis.open_count ?? 0)} open · ${formatNumber(kpis.resolved_count ?? 0)} resolved`}
+            />
+            <MetricCard
+              label="High Severity"
+              value={formatNumber(kpis.high ?? 0)}
+              supporting="Immediate review"
+              labelClassName="text-rose-600 dark:text-rose-400"
+              valueClassName="text-rose-600 dark:text-rose-400"
+            />
+            <MetricCard
+              label="Medium Severity"
+              value={formatNumber(kpis.medium ?? 0)}
+              supporting="Notable deviation"
+              labelClassName="text-amber-600 dark:text-amber-400"
+              valueClassName="text-amber-600 dark:text-amber-400"
+            />
+            <MetricCard
+              label="Low Severity"
+              value={formatNumber(kpis.low ?? 0)}
+              supporting="Minor outlier"
+              labelClassName="text-cyan-600 dark:text-cyan-400"
+              valueClassName="text-cyan-600 dark:text-cyan-400"
+            />
+            <MetricCard
+              label="Stores Affected"
+              value={formatNumber(kpis.stores_affected ?? 0)}
+              supporting="Within active scope"
+            />
           </div>
 
           {results.length === 0 ? (
@@ -766,9 +752,9 @@ export default function AnomalyDetectionPage() {
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Store</th>
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Pattern</th>
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Target</th>
-                        <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Actual</th>
-                        <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Expected</th>
-                        <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Deviation</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Actual</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Expected</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Deviation</th>
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Severity</th>
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Method</th>
                         <th className="px-3 py-2 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Status</th>
@@ -793,21 +779,21 @@ export default function AnomalyDetectionPage() {
                           <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400">
                             {row.product_name || row.transaction_id || 'Store Daily'}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                             {formatMetricValue(row)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400">
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs tabular-nums text-slate-600 dark:text-slate-400">
                             {formatExpectedValue(row)}
                           </td>
                           <td
-                            className={`whitespace-nowrap px-3 py-2.5 text-xs font-semibold ${
+                            className={`whitespace-nowrap px-3 py-2.5 text-right text-xs font-semibold tabular-nums ${
                               row.deviation_pct >= 0
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-rose-600 dark:text-rose-400'
                             }`}
                           >
                             {row.deviation_pct >= 0 ? '+' : ''}
-                            {row.deviation_pct.toFixed(1)}%
+                            {formatPercent(row.deviation_pct)}
                           </td>
                           <td className="px-3 py-2.5">
                             <Badge variant={SEVERITY_BADGE[row.severity] || 'neutral'}>
@@ -928,7 +914,7 @@ export default function AnomalyDetectionPage() {
                     <span className="text-slate-500 dark:text-slate-400">Deviation</span>
                     <p className="mt-0.5 text-sm font-bold text-rose-600 dark:text-rose-400">
                       {detail.deviation_pct >= 0 ? '+' : ''}
-                      {detail.deviation_pct.toFixed(1)}%
+                      {formatPercent(detail.deviation_pct)}
                     </p>
                   </div>
                 </div>

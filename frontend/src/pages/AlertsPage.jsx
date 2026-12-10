@@ -21,6 +21,7 @@ import {
   Button,
   Card,
   EmptyState,
+  MetricCard,
   PageHeader,
   Spinner,
 } from '../components/common/UI';
@@ -36,6 +37,7 @@ import {
 import {
   formatINR,
   formatNumber,
+  formatPercent,
   formatShortDate,
 } from '../utils/formatters';
 import { formatRoleLabel, isAdminUser } from '../utils/roleUtils';
@@ -340,51 +342,29 @@ export default function AlertsPage() {
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27]">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Total Alerts
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-slate-50">
-            {formatNumber(kpis.total)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {formatNumber(kpis.unread_count)} unread
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27]">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Critical & High
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-rose-600 dark:text-rose-400">
-            {formatNumber((kpis.critical || 0) + (kpis.high || 0))}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {kpis.critical || 0} critical, {kpis.high || 0} high
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27]">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Open Alerts
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-amber-600 dark:text-amber-400">
-            {formatNumber(kpis.open_count)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {formatNumber(kpis.reviewed_count)} reviewed
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#2e3446] dark:bg-[#1a1d27]">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Resolved
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatNumber(kpis.resolved_count)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Closed with audit trail</p>
-        </div>
+        <MetricCard
+          label="Total Alerts"
+          value={formatNumber(kpis.total)}
+          supporting={`${formatNumber(kpis.unread_count)} unread`}
+        />
+        <MetricCard
+          label="Critical & High"
+          value={formatNumber((kpis.critical || 0) + (kpis.high || 0))}
+          supporting={`${formatNumber(kpis.critical || 0)} critical, ${formatNumber(kpis.high || 0)} high`}
+          valueClassName="text-rose-600 dark:text-rose-400"
+        />
+        <MetricCard
+          label="Open Alerts"
+          value={formatNumber(kpis.open_count)}
+          supporting={`${formatNumber(kpis.reviewed_count)} reviewed`}
+          valueClassName="text-amber-600 dark:text-amber-400"
+        />
+        <MetricCard
+          label="Resolved"
+          value={formatNumber(kpis.resolved_count)}
+          supporting="Closed with audit trail"
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+        />
       </div>
 
       {/* Filters */}
@@ -558,7 +538,7 @@ export default function AlertsPage() {
                             }
                           >
                             {item.deviation_pct > 0 ? '+' : ''}
-                            {item.deviation_pct.toFixed(1)}%
+                            {formatPercent(item.deviation_pct)}
                           </span>
                         ) : (
                           '—'
@@ -669,7 +649,7 @@ export default function AlertsPage() {
                     <span className="block text-slate-500 dark:text-slate-400">Deviation</span>
                     <span className="mt-0.5 block text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {selectedAlert.deviation_pct != null
-                        ? `${selectedAlert.deviation_pct > 0 ? '+' : ''}${selectedAlert.deviation_pct.toFixed(1)}%`
+                        ? `${selectedAlert.deviation_pct > 0 ? '+' : ''}${formatPercent(selectedAlert.deviation_pct)}`
                         : 'N/A'}
                     </span>
                   </div>
