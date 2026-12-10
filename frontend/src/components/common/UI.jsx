@@ -93,6 +93,61 @@ export function Card({ children, className = '', padding = 'p-4 sm:p-6' }) {
   );
 }
 
+export function MetricCard({
+  label,
+  value,
+  supporting,
+  icon: Icon,
+  iconClassName = '',
+  indicatorColor,
+  labelClassName = '',
+  valueClassName = '',
+  className = '',
+}) {
+  const labelColorClass =
+    labelClassName || 'text-slate-500 dark:text-slate-400';
+  const valueColorClass =
+    valueClassName || 'text-slate-900 dark:text-slate-50';
+
+  return (
+    <Card
+      padding="p-4 sm:p-5"
+      className={`flex h-full min-h-[132px] flex-col ${className}`}
+    >
+      <div className="flex min-h-8 items-start justify-between gap-2">
+        <p
+          title={typeof label === 'string' ? label : undefined}
+          className={`line-clamp-2 min-w-0 flex-1 text-[11px] font-semibold uppercase leading-4 tracking-wide ${labelColorClass}`}
+        >
+          {label}
+        </p>
+        {Icon && (
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconClassName}`}
+          >
+            <Icon className="h-4 w-4" />
+          </div>
+        )}
+        {!Icon && indicatorColor && (
+          <span
+            className="mt-1 h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: indicatorColor }}
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      <p
+        className={`mt-1 flex min-h-8 items-center break-words text-[clamp(1.125rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight tabular-nums ${valueColorClass}`}
+      >
+        {value}
+      </p>
+      <div className="mt-auto min-h-5 pt-1 text-xs leading-4 text-slate-500 dark:text-slate-400">
+        {supporting}
+      </div>
+    </Card>
+  );
+}
+
 export function Alert({
   variant = 'info',
   title,
