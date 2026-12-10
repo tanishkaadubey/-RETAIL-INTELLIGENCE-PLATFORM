@@ -3,6 +3,7 @@ import {
   formatCompactINR,
   formatINR,
   formatNumber,
+  formatPercent,
 } from '../../utils/formatters';
 import { VIBRANT_PALETTE } from '../../utils/themeTokens';
 import { PieChartIcon, RefreshIcon } from '../common/Icons';
@@ -24,7 +25,7 @@ function CategoryTooltip({ active, payload }) {
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="text-slate-500 dark:text-slate-400">Share</span>
-          <span className="font-medium text-slate-800 dark:text-slate-200">{item.sharePct}%</span>
+          <span className="font-medium tabular-nums text-slate-800 dark:text-slate-200">{formatPercent(item.sharePct)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="text-slate-500 dark:text-slate-400">Units Sold</span>
@@ -155,7 +156,7 @@ export default function CategoryDonutChart({ data, loading, error, onRetry, char
                   <p className="font-semibold text-slate-900 dark:text-slate-50">
                     {formatINR(item.total_sales)}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{item.sharePct}%</p>
+                  <p className="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{formatPercent(item.sharePct)}</p>
                 </div>
               </div>
             ))}

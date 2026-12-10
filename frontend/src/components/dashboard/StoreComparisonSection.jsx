@@ -12,6 +12,7 @@ import {
   formatCompactINR,
   formatINR,
   formatNumber,
+  formatPercent,
 } from '../../utils/formatters';
 import { useChartTheme, VIBRANT_PALETTE } from '../../utils/themeTokens';
 import { RefreshIcon, StoreIcon } from '../common/Icons';
@@ -248,7 +249,7 @@ export default function StoreComparisonSection({
                             />
                           </div>
                           <span className="font-medium text-slate-700 dark:text-slate-300">
-                            {row.sharePct}%
+                            {formatPercent(row.sharePct)}
                           </span>
                         </div>
                       </td>

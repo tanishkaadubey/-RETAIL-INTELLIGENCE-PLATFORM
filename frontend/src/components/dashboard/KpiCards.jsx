@@ -9,7 +9,7 @@ import {
   ShoppingBagIcon,
   TrendingUpIcon,
 } from '../common/Icons';
-import { Alert, Badge, Button, Card } from '../common/UI';
+import { Alert, Badge, Button, Card, MetricCard } from '../common/UI';
 
 const KPI_CONFIG = [
   {
@@ -72,7 +72,7 @@ export default function KpiCards({ data, loading, error, onRetry }) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {KPI_CONFIG.map((item) => (
-          <Card key={item.key} className="animate-pulse space-y-3">
+          <Card key={item.key} className="min-h-[132px] animate-pulse space-y-3">
             <div className="flex items-center justify-between">
               <div className="h-3.5 w-28 rounded bg-slate-200 dark:bg-[#222634]" />
               <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-[#222634]" />
@@ -108,29 +108,17 @@ export default function KpiCards({ data, loading, error, onRetry }) {
           const rawValue = summary[item.key] ?? 0;
 
           return (
-            <Card
+            <MetricCard
               key={item.key}
+              label={item.label}
+              value={item.format(rawValue)}
+              supporting={item.sublabel}
+              icon={Icon}
+              iconClassName={`rounded-xl ${item.iconBg}`}
               className={`print-break-inside-avoid transition-shadow hover:shadow-sm ${item.accentBorder} ${
                 loading ? 'opacity-70' : ''
               }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {item.label}
-                  </p>
-                  <p className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-2xl">
-                    {item.format(rawValue)}
-                  </p>
-                </div>
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{item.sublabel}</p>
-            </Card>
+            />
           );
         })}
       </div>
